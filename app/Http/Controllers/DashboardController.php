@@ -30,42 +30,92 @@ class DashboardController extends Controller
     private function getApplicationDocumentQuery(Builder $query, String $documentStatus): Builder{
         switch ($documentStatus) {
             case 'complete':
-                $query->whereHas('pmbRegistrationPath.pmbRegistrationDocument')
-                    ->whereDoesntHave(
+                    $query->whereHas(
                         'pmbRegistrationPath.pmbRegistrationDocument',
                         function ($requiredDocument) {
-                            $requiredDocument->whereDoesntHave(
-                                'applicationDocuments',
-                                function ($uploadedDocument) {
-                                    $uploadedDocument
-                                        ->whereColumn(
-                                            'application_documents.application_id',
-                                            'applications.id'
-                                        )
-                                        ->where('verification_status', 'approved');
-                                }
-                            );
+                            $requiredDocument->where('is_required', true);
+                        }
+                    )->whereDoesntHave(
+                        'pmbRegistrationPath.pmbRegistrationDocument',
+                        function ($requiredDocument) {
+                            $requiredDocument
+                                ->where('is_required', true)
+                                ->whereDoesntHave(
+                                    'applicationDocuments',
+                                    function ($uploadedDocument) {
+                                        $uploadedDocument
+                                            ->whereColumn(
+                                                'application_documents.application_id',
+                                                'applications.id'
+                                            )
+                                            ->where('verification_status', 'approved');
+                                    }
+                                );
                         }
                     );
                 break;
 
-            case 'incomplete':
-                $query->whereHas(
-                    'pmbRegistrationPath.pmbRegistrationDocument',
-                    function ($requiredDocument) {
-                        $requiredDocument->whereDoesntHave(
-                            'applicationDocuments',
-                            function ($uploadedDocument) {
-                                $uploadedDocument
-                                    ->whereColumn(
-                                        'application_documents.application_id',
-                                        'applications.id'
-                                    )
-                                    ->where('verification_status', 'approved');
-                            }
-                        );
-                    }
-                );
+                // Semua dokumen wajib sudah diunggah,
+                // tetapi minimal satu belum approved
+                case 'pending':
+                    $query->whereHas(
+                        'pmbRegistrationPath.pmbRegistrationDocument',
+                        function ($requiredDocument) {
+                            $requiredDocument->where('is_required', true);
+                        }
+                    )->whereDoesntHave(
+                        'pmbRegistrationPath.pmbRegistrationDocument',
+                        function ($requiredDocument) {
+                            $requiredDocument
+                                ->where('is_required', true)
+                                ->whereDoesntHave(
+                                    'applicationDocuments',
+                                    function ($uploadedDocument) {
+                                        $uploadedDocument->whereColumn(
+                                            'application_documents.application_id',
+                                            'applications.id'
+                                        );
+                                    }
+                                );
+                        }
+                    )->whereHas(
+                        'pmbRegistrationPath.pmbRegistrationDocument',
+                        function ($requiredDocument) {
+                            $requiredDocument
+                                ->where('is_required', true)
+                                ->whereDoesntHave(
+                                    'applicationDocuments',
+                                    function ($uploadedDocument) {
+                                        $uploadedDocument
+                                            ->whereColumn(
+                                                'application_documents.application_id',
+                                                'applications.id'
+                                            )
+                                            ->where('verification_status', 'approved');
+                                    }
+                                );
+                        }
+                    );
+                break;
+
+                // Minimal satu dokumen wajib belum diunggah
+                case 'incomplete':
+                    $query->whereHas(
+                        'pmbRegistrationPath.pmbRegistrationDocument',
+                        function ($requiredDocument) {
+                            $requiredDocument
+                                ->where('is_required', true)
+                                ->whereDoesntHave(
+                                    'applicationDocuments',
+                                    function ($uploadedDocument) {
+                                        $uploadedDocument->whereColumn(
+                                            'application_documents.application_id',
+                                            'applications.id'
+                                        );
+                                    }
+                                );
+                        }
+                    );
                 break;
         }
         return $query;
@@ -91,6 +141,7 @@ class DashboardController extends Controller
         $application = $this->getApplicationQuery($request);
         $applicationDocumentComplete = $this->getApplicationDocumentQuery(clone $application, 'complete');
         $applicationDocumentIncomplete = $this->getApplicationDocumentQuery(clone $application, 'incomplete');
+        $applicationDocumentPending = $this->getApplicationDocumentQuery(clone $application, 'pending');
 
         $applicationPayment = $this->getApplicationPaymentQuery(clone $application, 'formulir')->get();
 
@@ -100,6 +151,7 @@ class DashboardController extends Controller
             'title'=> 'Dashboard',
             'totalApplication'=> $application->count(),
             'totalApplicationDocumentComplete'=> $applicationDocumentComplete->count(),
+            'totalApplicationDocumentPending'=> $applicationDocumentPending->count(),
             'totalApplicationDocumentIncomplete'=> $applicationDocumentIncomplete->count(),
             'totalApplicationPaymentApproved'=> $applicationPayment->sum('total_payment'),
             'totalApplicationGraduate'=> $applicationGraduate->count(),

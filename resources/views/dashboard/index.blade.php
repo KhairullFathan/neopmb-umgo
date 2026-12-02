@@ -21,6 +21,7 @@
                 :totalApplication="$totalApplication"
                 :totalApplicationDocumentComplete="$totalApplicationDocumentComplete"
                 :totalApplicationDocumentIncomplete="$totalApplicationDocumentIncomplete"
+                :totalApplicationDocumentPending="$totalApplicationDocumentPending"
             />
         </div>
         <div class="col-span-12 xl:col-span-4">

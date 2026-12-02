@@ -90,12 +90,20 @@ class PmbApplicationController extends Controller
         // Filter dokumen
         if ($request->filled('documents')) {
             switch ($request->documents) {
+
+                // Semua dokumen wajib sudah approved
                 case 'complete':
-                    $query->whereHas('pmbRegistrationPath.pmbRegistrationDocument')
-                        ->whereDoesntHave(
-                            'pmbRegistrationPath.pmbRegistrationDocument',
-                            function ($requiredDocument) {
-                                $requiredDocument->whereDoesntHave(
+                    $query->whereHas(
+                        'pmbRegistrationPath.pmbRegistrationDocument',
+                        function ($requiredDocument) {
+                            $requiredDocument->where('is_required', true);
+                        }
+                    )->whereDoesntHave(
+                        'pmbRegistrationPath.pmbRegistrationDocument',
+                        function ($requiredDocument) {
+                            $requiredDocument
+                                ->where('is_required', true)
+                                ->whereDoesntHave(
                                     'applicationDocuments',
                                     function ($uploadedDocument) {
                                         $uploadedDocument
@@ -106,30 +114,75 @@ class PmbApplicationController extends Controller
                                             ->where('verification_status', 'approved');
                                     }
                                 );
-                            }
-                        );
+                        }
+                    );
                     break;
 
+                // Semua dokumen wajib sudah diunggah,
+                // tetapi minimal satu belum approved
+                case 'pending':
+                    $query->whereHas(
+                        'pmbRegistrationPath.pmbRegistrationDocument',
+                        function ($requiredDocument) {
+                            $requiredDocument->where('is_required', true);
+                        }
+                    )->whereDoesntHave(
+                        'pmbRegistrationPath.pmbRegistrationDocument',
+                        function ($requiredDocument) {
+                            $requiredDocument
+                                ->where('is_required', true)
+                                ->whereDoesntHave(
+                                    'applicationDocuments',
+                                    function ($uploadedDocument) {
+                                        $uploadedDocument->whereColumn(
+                                            'application_documents.application_id',
+                                            'applications.id'
+                                        );
+                                    }
+                                );
+                        }
+                    )->whereHas(
+                        'pmbRegistrationPath.pmbRegistrationDocument',
+                        function ($requiredDocument) {
+                            $requiredDocument
+                                ->where('is_required', true)
+                                ->whereDoesntHave(
+                                    'applicationDocuments',
+                                    function ($uploadedDocument) {
+                                        $uploadedDocument
+                                            ->whereColumn(
+                                                'application_documents.application_id',
+                                                'applications.id'
+                                            )
+                                            ->where('verification_status', 'approved');
+                                    }
+                                );
+                        }
+                    );
+                    break;
+
+                // Minimal satu dokumen wajib belum diunggah
                 case 'incomplete':
                     $query->whereHas(
                         'pmbRegistrationPath.pmbRegistrationDocument',
                         function ($requiredDocument) {
-                            $requiredDocument->whereDoesntHave(
-                                'applicationDocuments',
-                                function ($uploadedDocument) {
-                                    $uploadedDocument
-                                        ->whereColumn(
+                            $requiredDocument
+                                ->where('is_required', true)
+                                ->whereDoesntHave(
+                                    'applicationDocuments',
+                                    function ($uploadedDocument) {
+                                        $uploadedDocument->whereColumn(
                                             'application_documents.application_id',
                                             'applications.id'
-                                        )
-                                        ->where('verification_status', 'approved');
-                                }
-                            );
+                                        );
+                                    }
+                                );
                         }
                     );
                     break;
             }
         }
+
 
         // Filter periode
         if ($request->filled('period_id')) {

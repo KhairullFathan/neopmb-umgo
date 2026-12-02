@@ -22,7 +22,7 @@ class HomeController extends Controller
         // TODO: ganti array di bawah dengan query model (Gelombang, JalurPendaftaran, ProgramStudi, KontakBantuan).
         $slides = [
             [
-                'gambar' => '/homeslide/slide01.png',
+                'gambar' => '/homeslide/univ.jpeg',
                 'fit' => 'cover',
                 'link' => '#',
                 'label' => 'Tahun akademik ' . config('pmb.tahun_akademik'),
@@ -31,7 +31,43 @@ class HomeController extends Controller
                 'bg' => 'from-blue-700 via-brand-600 to-cyan-400'
             ],
             [
-                'gambar' => '/homeslide/slide02.png',
+                'gambar' => '/homeslide/fsik.jpeg',
+                'fit' => 'cover',
+                'link' => '#',
+                'label' => 'Tahun akademik ' . config('pmb.tahun_akademik'),
+                'judul' => 'Penerimaan Mahasiswa Baru sudah dibuka',
+                'teks' => 'Daftar online dari rumah, pantau status seleksi kapan saja.',
+                'bg' => 'from-blue-700 via-brand-600 to-cyan-400'
+            ],
+            [
+                'gambar' => '/homeslide/fikes.jpeg',
+                'fit' => 'cover',
+                'link' => '#',
+                'label' => 'Tahun akademik ' . config('pmb.tahun_akademik'),
+                'judul' => 'Penerimaan Mahasiswa Baru sudah dibuka',
+                'teks' => 'Daftar online dari rumah, pantau status seleksi kapan saja.',
+                'bg' => 'from-blue-700 via-brand-600 to-cyan-400'
+            ],
+            [
+                'gambar' => '/homeslide/psikolog.jpeg',
+                'fit' => 'cover',
+                'link' => '#',
+                'label' => 'Tahun akademik ' . config('pmb.tahun_akademik'),
+                'judul' => 'Penerimaan Mahasiswa Baru sudah dibuka',
+                'teks' => 'Daftar online dari rumah, pantau status seleksi kapan saja.',
+                'bg' => 'from-blue-700 via-brand-600 to-cyan-400'
+            ],
+            [
+                'gambar' => '/homeslide/fis.jpeg',
+                'fit' => 'cover',
+                'link' => '#',
+                'label' => 'Tahun akademik ' . config('pmb.tahun_akademik'),
+                'judul' => 'Penerimaan Mahasiswa Baru sudah dibuka',
+                'teks' => 'Daftar online dari rumah, pantau status seleksi kapan saja.',
+                'bg' => 'from-blue-700 via-brand-600 to-cyan-400'
+            ],
+            [
+                'gambar' => '/homeslide/fkip.jpeg',
                 'fit' => 'cover',
                 'link' => '#',
                 'label' => 'Tahun akademik ' . config('pmb.tahun_akademik'),

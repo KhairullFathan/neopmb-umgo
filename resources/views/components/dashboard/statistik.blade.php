@@ -3,12 +3,14 @@
     'totalApplication' => 0,
     'totalApplicationDocumentComplete' => 0,
     'totalApplicationDocumentIncomplete' => 0,
+    'totalApplicationDocumentPending' => 0,
 ])
 
 @php
     $total = max(0, (int) $totalApplication);
     $totalComplete = max(0, (int) $totalApplicationDocumentComplete);
     $totalIncomplete = max(0, (int) $totalApplicationDocumentIncomplete);
+    $totalPending = max(0, (int) $totalApplicationDocumentPending);
 
     // Hitung persentase dengan proteksi division by zero.
     $percentageComplete = $total > 0
@@ -19,9 +21,14 @@
         ? ($totalIncomplete / $total) * 100
         : 0;
 
+    $percentagePending = $total > 0
+        ? ($totalPending / $total) * 100
+        : 0;
+
     // Format persentase.
     $percentageComplete = number_format($percentageComplete, 2);
     $percentageIncomplete = number_format($percentageIncomplete, 2);
+    $percentagePending = number_format($percentagePending, 2);
 @endphp
 
 <div class="card card--stat">
@@ -44,6 +51,11 @@
 
                 <span
                     class="meter__bar meter__bar--warning"
+                    style="width: {{ $percentagePending }}%"
+                ></span>
+
+                <span
+                    class="meter__bar meter__bar--danger"
                     style="width: {{ $percentageIncomplete }}%"
                 ></span>
             </div>
@@ -63,6 +75,16 @@
             <div class="stat-detail__col">
                 <span class="stat-detail__label text-eyebrow">
                     <span class="indicator indicator--warning"></span>
+                    Menunggu Verifikasi
+                </span>
+
+                <span class="stat-detail__value">{{ $totalPending }}</span>
+                <span class="stat-detail__pct">{{ $percentagePending }}%</span>
+            </div>
+
+            <div class="stat-detail__col">
+                <span class="stat-detail__label text-eyebrow">
+                    <span class="indicator indicator--danger"></span>
                     Belum Lengkap Berkas
                 </span>
 

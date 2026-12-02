@@ -51,6 +51,7 @@
                         <select name="documents" id="documents" class="select">
                             <option value="">Semua</option>
                             <option value="complete" @selected('complete'===request('documents'))>Lengkap</option>
+                            <option value="pending" @selected('pending'===request('documents'))>Menunggu Verifikasi</option>
                             <option value="incomplete" @selected('incomplete'===request('documents'))>Belum Lengkap</option>
                         </select>
                     </div>
