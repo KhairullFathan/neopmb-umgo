@@ -33,7 +33,7 @@ class UserController extends Controller
                     ->orWhere('email', 'like', "%{$search}%");
             });
         }
-        $data = $query->orderBy('username','asc')->paginate(10)->appends(['search']);
+        $data = $query->orderBy('username','asc')->paginate(10)->appends(['search','role']);
         // dd($data);
         return view('user.index',[
             'title'=> 'Data Pengguna',
