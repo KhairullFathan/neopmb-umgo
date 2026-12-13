@@ -8,7 +8,7 @@ use App\Models\Application;
 
 class DashboardController extends Controller
 {
-    private function getApplicationQuery(Request &$request): Builder{
+    private function getDashboardApplicationQuery(Request &$request): Builder{
         $user = auth()->user();
         $query = Application::query();
 
@@ -18,16 +18,17 @@ class DashboardController extends Controller
                 $q->where('study_program_code', $request->study_program_code)
                     ->where('choice_number', 1);
             } else {
-                $q->whereIn(
-                    'study_program_code',
-                    $user->studyPrograms()->select('study_programs.code')
-                );
+                $q->where('choice_number',1)
+                    ->whereIn(
+                        'study_program_code',
+                        $user->studyPrograms()->select('study_programs.code')
+                    );
             }
         });
         return $query;
     }
 
-    private function getApplicationDocumentQuery(Builder $query, String $documentStatus): Builder{
+    private function getDashboardApplicationDocumentQuery(Builder $query, String $documentStatus): Builder{
         switch ($documentStatus) {
             case 'complete':
                     $query->whereHas(
@@ -121,7 +122,7 @@ class DashboardController extends Controller
         return $query;
     }
 
-    private function getApplicationPaymentQuery(Builder $query, string $paymentType):Builder {
+    private function getDashboardApplicationPaymentQuery(Builder $query, string $paymentType):Builder {
         $query->withSum([
             'payments as total_payment'=> function($q) use ($paymentType){
                 $q->where('payment_type', $paymentType)
@@ -131,21 +132,21 @@ class DashboardController extends Controller
         return $query;
     }
 
-    private function getApplicationGraduateQuery(Builder $query): Builder{
+    private function getDashboardApplicationGraduateQuery(Builder $query): Builder{
         $query->whereHas('graduate');
         return $query;
     }
 
     public function index(Request &$request){
         $user = auth()->user();
-        $application = $this->getApplicationQuery($request);
-        $applicationDocumentComplete = $this->getApplicationDocumentQuery(clone $application, 'complete');
-        $applicationDocumentIncomplete = $this->getApplicationDocumentQuery(clone $application, 'incomplete');
-        $applicationDocumentPending = $this->getApplicationDocumentQuery(clone $application, 'pending');
+        $application = $this->getDashboardApplicationQuery($request);
+        $applicationDocumentComplete = $this->getDashboardApplicationDocumentQuery(clone $application, 'complete');
+        $applicationDocumentIncomplete = $this->getDashboardApplicationDocumentQuery(clone $application, 'incomplete');
+        $applicationDocumentPending = $this->getDashboardApplicationDocumentQuery(clone $application, 'pending');
 
-        $applicationPayment = $this->getApplicationPaymentQuery(clone $application, 'formulir')->get();
+        $applicationPayment = $this->getDashboardApplicationPaymentQuery(clone $application, 'formulir')->get();
 
-        $applicationGraduate = $this->getApplicationGraduateQuery(clone $application);
+        $applicationGraduate = $this->getDashboardApplicationGraduateQuery(clone $application);
 
         return view('dashboard.index',[
             'title'=> 'Dashboard',

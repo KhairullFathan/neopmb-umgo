@@ -140,7 +140,14 @@ class SpatieSeeder extends Seeder
     }
     private function keuangan(){}
     private function akademik(){}
-    private function pimpinan(){}
+    private function pimpinan(){
+        $role = Role::firstOrCreate(['name'=> 'pimpinan']);
+        $role->syncPermissions([
+            'dashboard.view',
+            'report.application.view',
+            'report.application.export',
+        ]);
+    }
     private function createPermissions(){
         foreach(@$this->permissions as $permission) {
 			Permission::firstOrCreate(['name'=> $permission]);
@@ -154,5 +161,6 @@ class SpatieSeeder extends Seeder
         $this->superadmin();
         $this->admin();
         $this->camaba();
+        $this->pimpinan();
 	}
 }

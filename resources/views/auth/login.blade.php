@@ -101,7 +101,7 @@
 						class="input"
 						id="password"
 						name="password"
-						placeholder="••••••••••"
+						placeholder="NIK"
 						autocomplete="current-password"
 					/>
 					<button

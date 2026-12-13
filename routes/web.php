@@ -169,6 +169,16 @@ Route::middleware('auth')->group(function(){
             });
         });
     });
+    // report
+    Route::prefix('report')->name('report.')->group(function(){
+        Route::prefix('applications')->name('application.')->group(function(){
+            Route::middleware('permission:report.application.view')->group(function(){
+                Route::get('/',[\App\Http\Controllers\Report\PmbApplicationController::class, 'index'])->name('index');
+                Route::get('/{application}/show',[\App\Http\Controllers\Report\PmbApplicationController::class, 'show'])->name('show');
+                Route::get('/export',[\App\Http\Controllers\Report\PmbApplicationController::class, 'export'])->name('export');
+            });
+        });
+    });
     // camaba
     Route::prefix('my')->name('my.')->group(function(){
         // applicant

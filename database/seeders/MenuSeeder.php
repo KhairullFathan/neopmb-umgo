@@ -168,6 +168,20 @@ class MenuSeeder extends Seeder
                     'is_active'=>true,
                 ]
             ],
+            [
+                ['key'=>'report.application'],
+                [
+                    'id'=> 12,
+                    'parent_id'=> null,
+                    'name'=>'Laporan Formulir PMB',
+                    'route'=> 'report.application.index',
+                    'active_route'=> 'report.application.*',
+                    'icon'=> 'register',
+                    'permission'=>'report.application.view',
+                    'sort_order'=>10,
+                    'is_active'=>true,
+                ]
+            ],
         ];
         foreach($data as $row){
             // var_dump()
