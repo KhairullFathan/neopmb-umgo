@@ -1,5 +1,5 @@
 @php
-    $periods = \App\Models\PmbPeriod::where('is_active', true)->get();
+    $periods = \App\Models\PmbPeriod::where('is_active', true)->orderBy('id','desc')->get();
     $now = now();
 @endphp
 @foreach ($periods as $item)
